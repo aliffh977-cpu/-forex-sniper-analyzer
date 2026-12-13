@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Forex Sniper Analyzer - analisis entry BUY dan SELL.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Forex Sniper Analyzer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26364d;--muted:#9aabc2;--text:#f4f7fb;--green:#22c55e;--red:#ef4444;--blue:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2d);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:auto}.top{display:flex;align-items:center;gap:12px;padding:20px 0}.logo{width:44px;height:44px;border-radius:14px;background:#1e3a5f;display:grid;place-items:center;font-size:23px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.panel{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.panel h2{font-size:15px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#0b1525;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;min-height:44px}button{border:0;border-radius:12px;padding:13px 16px;font-weight:700;font-size:14px;cursor:pointer}.row{display:flex;gap:8px}.row>*{flex:1}.buy{background:#14532d;color:#bbf7d0}.sell{background:#7f1d1d;color:#fee2e2}.active{outline:2px solid var(--blue)}.primary{background:#2563eb;color:white;width:100%;margin-top:12px}.secondary{background:#24334a;color:#e2e8f0}.metric{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.metric:last-child{border:0}.big{font-size:29px;font-weight:800;color:var(--green)}.muted{color:var(--muted);font-size:12px;line-height:1.5}.status{padding:11px;border-radius:11px;background:#0b1525;margin-top:12px}.check{display:flex;gap:9px;align-items:center;padding:8px 0;color:#dbe5f2}.check input{width:18px;min-height:18px;accent-color:#22c55e}.foot{text-align:center;color:var(--muted);font-size:11px;padding:14px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">🎯</div><div><strong>FOREX SNIPER ANALYZER</strong><div class="sub">ANALISIS ENTRY • BAHASA MELAYU</div></div></header>
+<section class="panel">
+<h2>1. Instrumen & timeframe</h2><div class="grid">
+<div class="field"><label>PAIR / INSTRUMEN</label><select id="pair"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>AUDUSD</option><option>NAS100</option><option>BTCUSD</option></select></div>
+<div class="field"><label>TIMEFRAME</label><select id="tf"><option>M1</option><option selected>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select></div>
+</div></section>
+<section class="panel">
+<h2>2. Arah setup</h2><div class="row"><button id="buy" class="buy active" onclick="setSide('BUY')">BUY</button><button id="sell" class="sell" onclick="setSide('SELL')">SELL</button></div>
+<div class="grid" style="margin-top:13px">
+<div class="field"><label>HARGA ENTRY</label><input id="entry" type="number" step="any" placeholder="Contoh: 2650.00"></div>
+<div class="field"><label>STOP LOSS</label><input id="sl" type="number" step="any" placeholder="Contoh: 2645.00"></div>
+<div class="field full"><label>TAKE PROFIT</label><input id="tp" type="number" step="any" placeholder="Contoh: 2660.00"></div>
+</div><button class="primary" onclick="analyze()">ANALISIS SETUP</button>
+</section>
+<section class="panel">
+<h2>3. Confirmation checklist</h2>
+<label class="check"><input type="checkbox" class="confirm"> Trend timeframe besar searah</label>
+<label class="check"><input type="checkbox" class="confirm"> Harga berada di Support / Resistance</label>
+<label class="check"><input type="checkbox" class="confirm"> Candle rejection / engulfing</label>
+<label class="check"><input type="checkbox" class="confirm"> BOS / CHoCH disahkan</label>
+<div id="result" class="status muted">Masukkan Entry, SL dan TP, kemudian tekan Analisis Setup.</div>
+</section>
+<section class="panel">
+<h2>4. Pengurusan risiko</h2><div class="grid">
+<div class="field"><label>MODAL (USD)</label><input id="balance" type="number" value="100" min="0"></div>
+<div class="field"><label>RISIKO (%)</label><input id="risk" type="number" value="1" min="0" max="100" step=".1"></div>
+</div><div class="metric" style="margin-top:12px"><span class="muted">Risiko wang</span><strong id="riskMoney">$1.00</strong></div>
+<p class="muted">Nilai ini anggaran risiko wang sahaja. Lot size sebenar bergantung pada simbol, saiz kontrak, mata wang akaun dan spesifikasi broker.</p>
+</section>
+<p class="foot">Forex Sniper Analyzer • Alat analisis, bukan signal live atau nasihat kewangan. Sahkan harga dan spread di platform broker sebelum trade.</p>
+</main>
+<script>
+let side='BUY';
+function setSide(s){side=s;document.getElementById('buy').classList.toggle('active',s==='BUY');document.getElementById('sell').classList.toggle('active',s==='SELL');}
+function analyze(){
+ const pair=document.getElementById('pair').value,tf=document.getElementById('tf').value;
+ const e=Number(document.getElementById('entry').value),s=Number(document.getElementById('sl').value),t=Number(document.getElementById('tp').value);
+ const valid=e>0&&s>0&&t>0&&(side==='BUY'?s<e&&t>e:s>e&&t<e);
+ const checks=[...document.querySelectorAll('.confirm')].filter(x=>x.checked).length;
+ const out=document.getElementById('result');
+ if(!valid){out.innerHTML='<strong>Input tidak sah.</strong><br>BUY memerlukan SL di bawah Entry dan TP di atas Entry. SELL memerlukan SL di atas Entry dan TP di bawah Entry.';return;}
+ const rr=Math.abs(t-e)/Math.abs(e-s);
+ out.innerHTML=`<div style="font-size:12px;color:#9aabc2">${pair} • ${tf} • ${side}</div><div class="big">1 : ${rr.toFixed(2)}</div><div class="metric"><span>Entry</span><strong>${e}</strong></div><div class="metric"><span>Stop Loss</span><strong>${s}</strong></div><div class="metric"><span>Take Profit</span><strong>${t}</strong></div><div class="metric"><span>Confirmation</span><strong>${checks}/4</strong></div><p>${checks===4?'Checklist lengkap — tetap semak struktur dan keadaan pasaran.':'Belum lengkap — tunggu confirmation tambahan sebelum pertimbangkan entry.'}</p>`;
+}
+function riskCalc(){let b=Number(document.getElementById('balance').value)||0,r=Number(document.getElementById('risk').value)||0;document.getElementById('riskMoney').textContent='$'+(b*r/100).toFixed(2);}
+document.getElementById('balance').addEventListener('input',riskCalc);document.getElementById('risk').addEventListener('input',riskCalc);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
